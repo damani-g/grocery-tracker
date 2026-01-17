@@ -1,0 +1,41 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Receipt {
+  id           Int            @id @default(autoincrement())
+  createdAt    DateTime       @default(now())
+
+  veryfiId     Int?           // Veryfi document id (396475439)
+  reference    String?        // e.g. reference_number
+  documentDate DateTime?      // parsed from date.value or created_date
+  vendorName   String?
+  currency     String?
+
+  subtotal     Decimal?       // subtotal.value
+  total        Decimal?       // total.value
+
+  rawJson      Json           // full Veryfi JSON blob for debugging/reprocessing
+
+  items        ReceiptItem[]
+}
+
+model ReceiptItem {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+
+  receipt     Receipt  @relation(fields: [receiptId], references: [id])
+  receiptId   Int
+
+  lineId      Int?     // Veryfi line_items[i].id
+
+  description String
+  quantity    Float?
+  unitPrice   Decimal?
+  total       Decimal?
+}
